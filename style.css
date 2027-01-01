@@ -1,0 +1,96 @@
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{--u:min(.132vw,.108vh);--ink:#5b2320;--red:#c3201c}
+@supports(height:1dvh){:root{--u:min(.132vw,.108dvh)}}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#e8c4dc;color:var(--ink);font:17px/1.5 ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+
+#mail,#write{position:fixed;inset:0}
+#mail{overflow:hidden}
+.stage{position:absolute;inset:0;display:grid;place-items:center}
+.env{position:relative;width:calc(660*var(--u));height:calc(680*var(--u));opacity:0}
+/* 3D 봉투 화면: 덮개가 앞으로 넘어올 자리까지 사방으로 넉넉하다 */
+.wool{position:absolute;left:calc(-170*var(--u));top:calc(-170*var(--u));width:calc(1000*var(--u));height:calc(1060*var(--u));pointer-events:none}
+.ground{position:absolute;left:calc(50*var(--u));top:calc(330*var(--u));width:calc(560*var(--u));height:calc(380*var(--u));border-radius:calc(40*var(--u));box-shadow:0 calc(26*var(--u)) calc(44*var(--u)) #8a4f5a80}
+.card{position:absolute;padding:0;left:calc(98*var(--u));top:calc(236*var(--u));width:calc(455*var(--u));height:calc(320*var(--u));z-index:1;color:inherit}
+.card:disabled{cursor:default}
+.front{z-index:2}
+.slot{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:inset(calc(-900*var(--u)) calc(-900*var(--u)) calc(34*var(--u)) calc(-900*var(--u)))}
+.slot.out{z-index:5;clip-path:none}
+.slot .card{pointer-events:auto}
+.lift{position:absolute;inset:0;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.paper{position:absolute;left:calc(-14*var(--u));top:calc(4*var(--u));width:calc(483*var(--u));height:calc(311*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(6*var(--u)) #7d4b4659)}
+.sheep{position:absolute;left:calc(21*var(--u));top:calc(-210*var(--u));width:calc(350*var(--u));transform-origin:22% 8%;filter:drop-shadow(calc(3*var(--u)) calc(6*var(--u)) calc(4*var(--u)) #5a403480)}
+.card.ready .sheep{animation:sway 4.5s ease-in-out infinite}
+.card.ready:hover .lift{transform:translateY(calc(-8*var(--u))) rotate(-1deg)}
+@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.4deg)}}
+
+.hint{position:absolute;left:0;right:0;bottom:max(5vh,28px);text-align:center;font-size:clamp(30px,5vmin,42px);line-height:1;color:var(--red);opacity:0;transition:opacity .6s;pointer-events:none;display:flex;gap:.45em;align-items:center;justify-content:center}
+.hint .star{font-size:.72em;animation:spin 7s linear infinite}
+.hint.say{font-size:17px;padding:0 24px}
+.hint.show{opacity:1}
+#openHint{top:max(5vh,26px);bottom:auto;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #fffc)}
+.on-fur{top:max(6vh,30px);bottom:auto;color:var(--red);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #fff)}
+
+#write{background:#cfc6ba;opacity:0;transition:opacity .7s}
+#write.show{opacity:1}
+#fur{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none;display:block}
+#glove{--w:clamp(132px,16.5vmax,225px);position:absolute;left:0;top:0;width:var(--w);pointer-events:none;will-change:transform;transition:opacity .25s;transform-origin:0 0}
+#glove img{display:block;width:100%;position:absolute;left:0;top:0}
+#glove img:nth-child(n+3){width:90%;display:none}
+#glove.palm img{display:none}
+#glove.palm img:nth-child(n+3){display:block}
+#glove .shade{filter:brightness(0) blur(6px);opacity:.3}
+#sound{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:52px;height:52px;border-radius:16px;background:#fffdfaf2;box-shadow:0 6px 22px #4a342c3d;display:grid;place-items:center;padding:0}
+#sound img{width:38px;height:38px;grid-area:1/1;filter:drop-shadow(0 2px 2px #4a342c59)}
+#sound[aria-pressed=true] img:last-child,#sound[aria-pressed=false] img:first-child{display:none}
+#stamp{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .16s;filter:drop-shadow(5px 12px 7px #4a342c66)}
+#stamp img{display:none;width:100%}
+#stamp.sheep img:first-child,#stamp.dog img:last-child{display:block}
+.tools{align-items:center;position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;background:#fffdfaf2;border-radius:16px;padding:5px;box-shadow:0 6px 22px #4a342c3d;white-space:nowrap}
+.tools button{color:var(--red);padding:10px 17px;font-size:26px;line-height:1;border-radius:12px;transition:background .15s}
+.tools button:hover:not(:disabled){background:#fbe0e6}
+.tools button:disabled{opacity:.55;cursor:default}
+#save:not(:disabled){background:#f8d3da}
+#save:hover:not(:disabled){background:#f3bcc7}
+.icons{display:flex;gap:6px;margin:0 8px;padding:0 10px;border:solid #4a342c26;border-width:0 1px}
+.icons button{width:64px;height:60px;padding:0;display:grid;place-items:center}
+.icons img{width:54px;height:54px;display:block;filter:drop-shadow(0 2px 2px #4a342c59);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.icons button:hover:not(:disabled) img{transform:translateY(-2px)}
+.icons button:active:not(:disabled) img{transform:scale(.9)}
+.icons button[aria-pressed=true]{background:#f8d3da}
+.icons button[aria-pressed=true] img{transform:translateY(-7px) scale(1.14)}
+@media(max-width:480px){.tools{padding:4px}.tools button{padding:10px 6px;font-size:18px}.icons{margin:0 2px;padding:0 3px;gap:1px}.icons button{width:clamp(36px,11.4vw,46px);height:56px;padding:0}.icons img{width:clamp(34px,10.6vw,43px);height:auto}}
+@media(prefers-reduced-motion:reduce){.card.ready .sheep{animation:none}}
+
+/* 연하장과 털 사이를 잇는 인사 화면 */
+@keyframes spin{to{transform:rotate(1turn)}}
+#load{position:fixed;inset:0;overflow:hidden;background:#e9e5df;color:var(--red);opacity:0;transition:opacity .6s}
+#load.show{opacity:1}
+/* 양털 위에 놓인 편지지. 안쪽 크기는 모두 편지지 너비의 1/100(em)로 잰다 */
+.fleece{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.letter{--w:min(86vw,126vh);position:absolute;left:50%;top:51%;width:100em;height:64.4em;margin:-32.2em 0 0 -50em;font-size:calc(var(--w)/100);opacity:0}
+.lace img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .2em .25em #6a5f5570) drop-shadow(0 1.1em 1.6em #6a5f5566)}
+.back img{position:absolute;inset:.5em 1.5em;width:97em;height:63.4em;transform:rotate(-4.6deg);filter:drop-shadow(0 .9em 1.3em #6a5f5580)}
+.bow{position:absolute;left:-4.5em;top:-5.5em;width:22em;filter:drop-shadow(.2em .55em .4em #3b241877)}
+.tie{position:absolute;left:calc(-34*var(--u));top:calc(-22*var(--u));width:calc(128*var(--u));filter:drop-shadow(calc(1*var(--u)) calc(4*var(--u)) calc(3*var(--u)) #3b241866)}
+.oval{position:absolute;inset:8.7em 16.4em;border:.5em solid;border-radius:50%;filter:url(#torn)}
+.oval::after{content:"";position:absolute;inset:.6em;border:.22em solid;border-radius:50%}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1em;font-weight:400;line-height:1}
+#title .t{opacity:0;color:var(--red)}
+#title .w{display:inline-flex;filter:drop-shadow(0 .012em .008em #fff9) drop-shadow(0 .022em .022em #5a150f66)}
+.yarn{height:13.4em;margin-left:1.5em}
+#title .n-2027{font-size:12.2em;margin-top:-.06em}
+#title .line{display:flex;justify-content:center;gap:0 .3em;font-size:5.6em;margin-top:-.16em}
+#title .row{display:flex;gap:.2em;margin-top:.8em;font-size:2.1em}
+#title .row .t{opacity:1;color:#e9c3bd}
+/* 배경: 분홍 정원 */
+.scene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+/* 봉투 아랫단을 덮는 앞쪽 꽃과 안개 */
+.near{transition:opacity .45s;-webkit-mask-image:linear-gradient(transparent 88%,#000c 100%);mask-image:linear-gradient(transparent 88%,#000c 100%)}
+.dive .near{opacity:0}
+@media(max-aspect-ratio:4/5){.letter{--w:min(88vw,56vh);height:155.2em;margin-top:-77.6em}.back img{inset:1.5em .5em;width:99em;height:152em;transform:rotate(-3.6deg)}.bow{width:34em;left:-6em;top:-8em}.oval{inset:25em 14em}.yarn{height:26em}#title .n-2027{font-size:20em}#title .line{font-size:7.9em;margin-top:-.05em}#title .row{font-size:3.1em;margin-top:1em}}
+@media(prefers-reduced-motion:reduce){.hint .star{animation:none}}
