@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2027 Happy new year</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="letters.css?63">
-<link rel="stylesheet" href="style.css?63">
+<link rel="stylesheet" href="letters.css?65">
+<link rel="stylesheet" href="style.css?65">
 </head>
 <body>
 <main id="mail" aria-label="Wool envelope">
-  <div class="scene" aria-hidden="true"><img src="assets/garden.webp?63" alt=""></div>
+  <div class="scene" aria-hidden="true"><img src="assets/garden.webp?65" alt=""></div>
   <div class="stage">
     <div class="env" id="env">
       <div class="ground"></div>
@@ -18,58 +18,58 @@
       <div class="slot" id="slot">
       <button class="card" id="card" aria-label="Open the sheep card" disabled>
         <span class="lift">
-          <img class="paper" src="assets/card.webp?63" alt="" draggable="false">
-          <img class="tie" src="assets/bow.webp?63" alt="" draggable="false">
-          <img class="sheep" src="assets/sheep.webp?63" alt="Sheep made of yarn" draggable="false">
+          <img class="paper" src="assets/card.webp?65" alt="" draggable="false">
+          <img class="tie" src="assets/bow.webp?65" alt="" draggable="false">
+          <img class="sheep" src="assets/sheep.webp?65" alt="Sheep made of yarn" draggable="false">
         </span>
       </button>
       </div>
       <canvas class="wool front" id="woolFront"></canvas>
     </div>
   </div>
-  <div class="scene near" aria-hidden="true"><img src="assets/garden.webp?63" alt=""></div>
+  <div class="scene near" aria-hidden="true"><img src="assets/garden.webp?65" alt=""></div>
   <p class="hint" id="openHint" aria-label="Click the card"><i class="t star"></i><i class="t n-click"></i><i class="t star"></i></p>
 </main>
 
 <section id="write" aria-label="Write on the fur" hidden>
   <canvas id="fur"></canvas>
   <p class="hint on-fur" id="writeHint" aria-label="Write on the fur"><i class="t star"></i><i class="t n-write"></i><i class="t star"></i></p>
-  <div id="glove" aria-hidden="true"><img class="shade" src="assets/glove.webp?63" alt=""><img src="assets/glove.webp?63" alt=""><img class="shade" src="assets/palm.webp?63" alt=""><img src="assets/palm.webp?63" alt=""></div>
-  <div id="stamp" aria-hidden="true"><img src="assets/stamp-sheep.webp?63" alt=""><img src="assets/stamp-dog.webp?63" alt=""></div>
-  <button id="sound" aria-label="Fur sound" aria-pressed="true"><img src="assets/icon-sound.webp?63" alt="" draggable="false"><img src="assets/icon-mute.webp?63" alt="" draggable="false"></button>
+  <div id="glove" aria-hidden="true"><img class="shade" src="assets/glove.webp?65" alt=""><img src="assets/glove.webp?65" alt=""><img class="shade" src="assets/palm.webp?65" alt=""><img src="assets/palm.webp?65" alt=""></div>
+  <div id="stamp" aria-hidden="true"><img src="assets/stamp-sheep.webp?65" alt=""><img src="assets/stamp-dog.webp?65" alt=""></div>
+  <button id="sound" aria-label="Fur sound" aria-pressed="true"><img src="assets/icon-sound.webp?65" alt="" draggable="false"><img src="assets/icon-mute.webp?65" alt="" draggable="false"></button>
   <nav class="tools" aria-label="Tools">
     <button id="back" aria-label="Back to the envelope"><i class="t n-back"></i></button>
     <div class="icons">
-      <button id="undo" aria-label="Undo last stroke" title="Undo last stroke" disabled><img src="assets/icon-eraser.webp?63" alt="" draggable="false"></button>
-      <button id="finger" aria-label="Write with a finger" title="Write with a finger" aria-pressed="true"><img src="assets/icon-finger.webp?63" alt="" draggable="false"></button>
-      <button id="palm" aria-label="Smooth the fur with a palm" title="Smooth the fur with a palm" aria-pressed="false"><img src="assets/icon-palm.webp?63" alt="" draggable="false"></button>
-      <button id="sheep" aria-label="Stamp sheep footprints" title="Stamp sheep footprints" aria-pressed="false"><img src="assets/icon-sheep.webp?63" alt="" draggable="false"></button>
-      <button id="dog" aria-label="Stamp dog footprints" title="Stamp dog footprints" aria-pressed="false"><img src="assets/icon-dog.webp?63" alt="" draggable="false"></button>
+      <button id="undo" aria-label="Undo last stroke" title="Undo last stroke" disabled><img src="assets/icon-eraser.webp?65" alt="" draggable="false"></button>
+      <button id="finger" aria-label="Write with a finger" title="Write with a finger" aria-pressed="true"><img src="assets/icon-finger.webp?65" alt="" draggable="false"></button>
+      <button id="palm" aria-label="Smooth the fur with a palm" title="Smooth the fur with a palm" aria-pressed="false"><img src="assets/icon-palm.webp?65" alt="" draggable="false"></button>
+      <button id="sheep" aria-label="Stamp sheep footprints" title="Stamp sheep footprints" aria-pressed="false"><img src="assets/icon-sheep.webp?65" alt="" draggable="false"></button>
+      <button id="dog" aria-label="Stamp dog footprints" title="Stamp dog footprints" aria-pressed="false"><img src="assets/icon-dog.webp?65" alt="" draggable="false"></button>
     </div>
     <button id="save" aria-label="Save as image" disabled><i class="t n-save"></i></button>
   </nav>
 </section>
 <section id="load" hidden>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-  <img class="fleece" src="assets/fleece.webp?63" alt="">
+  <img class="fleece" src="assets/fleece.webp?65" alt="">
   <div class="letter">
-    <picture class="back"><source media="(max-aspect-ratio:4/5)" srcset="assets/red-paper.webp?63"><img src="assets/red-paper-wide.webp?63" alt=""></picture>
-    <picture class="lace"><source media="(max-aspect-ratio:4/5)" srcset="assets/letter-tall.webp?63"><img src="assets/letter-wide.webp?63" alt=""></picture>
+    <picture class="back"><source media="(max-aspect-ratio:4/5)" srcset="assets/red-paper.webp?65"><img src="assets/red-paper-wide.webp?65" alt=""></picture>
+    <picture class="lace"><source media="(max-aspect-ratio:4/5)" srcset="assets/letter-tall.webp?65"><img src="assets/letter-wide.webp?65" alt=""></picture>
     <i class="oval"></i>
-    <img class="bow" src="assets/bow.webp?63" alt="">
+    <img class="bow" src="assets/bow.webp?65" alt="">
   <h1 id="title" aria-label="2027 Happy new year">
-    <img class="yarn" src="assets/yarn-sheep.webp?63" alt="">
+    <img class="yarn" src="assets/yarn-sheep.webp?65" alt="">
     <span class="w n-2027"><i class="t" style="width:0.7152em;-webkit-mask-position:0.0000em 0;mask-position:0.0000em 0"></i><i class="t" style="width:0.6879em;-webkit-mask-position:-0.7152em 0;mask-position:-0.7152em 0"></i><i class="t" style="width:0.7182em;-webkit-mask-position:-1.4030em 0;mask-position:-1.4030em 0"></i><i class="t" style="width:0.4061em;-webkit-mask-position:-2.1212em 0;mask-position:-2.1212em 0"></i></span>
     <span class="line"><span class="w n-happy"><i class="t" style="width:0.6542em;-webkit-mask-position:0.0000em 0;mask-position:0.0000em 0"></i><i class="t" style="width:0.6042em;-webkit-mask-position:-0.6542em 0;mask-position:-0.6542em 0"></i><i class="t" style="width:0.5500em;-webkit-mask-position:-1.2583em 0;mask-position:-1.2583em 0"></i><i class="t" style="width:0.5500em;-webkit-mask-position:-1.8083em 0;mask-position:-1.8083em 0"></i><i class="t" style="width:0.4958em;-webkit-mask-position:-2.3583em 0;mask-position:-2.3583em 0"></i></span><span class="w n-new"><i class="t" style="width:0.5667em;-webkit-mask-position:0.0000em 0;mask-position:0.0000em 0"></i><i class="t" style="width:0.5000em;-webkit-mask-position:-0.5667em 0;mask-position:-0.5667em 0"></i><i class="t" style="width:0.6542em;-webkit-mask-position:-1.0667em 0;mask-position:-1.0667em 0"></i></span><span class="w n-year"><i class="t" style="width:0.4958em;-webkit-mask-position:0.0000em 0;mask-position:0.0000em 0"></i><i class="t" style="width:0.5000em;-webkit-mask-position:-0.4958em 0;mask-position:-0.4958em 0"></i><i class="t" style="width:0.6042em;-webkit-mask-position:-0.9958em 0;mask-position:-0.9958em 0"></i><i class="t" style="width:0.5125em;-webkit-mask-position:-1.6000em 0;mask-position:-1.6000em 0"></i></span></span>
     <span class="row"><i class="t at"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t star"></i><i class="t at"></i></span>
   </h1>
   </div>
 </section>
-<script src="fur-photo.js?63"></script>
-<script src="fur.js?63"></script>
-<script src="sound.js?63"></script>
-<script src="wool-photo.js?63"></script>
-<script src="env3d.js?63"></script>
-<script src="app.js?63"></script>
+<script src="fur-photo.js?65"></script>
+<script src="fur.js?65"></script>
+<script src="sound.js?65"></script>
+<script src="wool-photo.js?65"></script>
+<script src="env3d.js?65"></script>
+<script src="app.js?65"></script>
 </body>
 </html>

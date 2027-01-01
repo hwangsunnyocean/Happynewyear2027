@@ -1,5 +1,5 @@
 /* 털 만지는 소리. 녹음 파일 없이 만든다.
-   귀 가까이에서 솜을 문지르는 듯 먹먹하고 낮은 소리가 1초에 몇 번씩 둥글게 부풀고, 양쪽 귀를 오간다.
+   귀 가까이에서 솜을 문지르는 듯 포근하고 낮은 듯한 소리가 폭닥폭닥 1초에 몇 번씩 둥글게 부풀고, 양쪽 귀를 오간다.
    날카로운 소리와 끊김 없이 이어지는 바람 소리는 쓰지 않는다 */
 class FurSound {
   constructor() { this.on = true; try { this.on = localStorage.getItem('fur-sound') !== 'off'; } catch {} }
@@ -11,15 +11,15 @@ class FurSound {
   build(ctx) {
     this.ctx = ctx;
     const node = (type, set, to) => { const n = ctx['create' + type](); for (const k in set) n[k].value !== undefined ? n[k].value = set[k] : n[k] = set[k]; n.connect(to); return n; };
-    const warm = node('BiquadFilter', { type: 'highpass', frequency: 48, Q: .3 }, node('BiquadFilter', { type: 'lowpass', frequency: 1100, Q: .2 }, ctx.destination));
-    this.master = node('Gain', { gain: .5 }, warm);
+    const warm = node('BiquadFilter', { type: 'highpass', frequency: 130, Q: .4 }, node('BiquadFilter', { type: 'lowpass', frequency: 1500, Q: .2 }, ctx.destination));
+    this.master = node('Gain', { gain: .38 }, warm);
     this.pan = ctx.createStereoPanner ? node('StereoPanner', {}, this.master) : this.master;
     const loop = (buffer, to) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.connect(to); s.start(); return s; };
-    this.deep = this.fluff(9, 7, .22, .48, .020, .95);
-    this.puffs = this.fluff(7, 26, .10, .22, .055, .6);
+    this.deep = this.fluff(9, 6.5, .13, .26, .042, .8);
+    this.puffs = this.fluff(7, 26, .08, .18, .085, .6);
     const layer = (buffer, type, frequency, Q) => { const g = node('Gain', { gain: 0 }, this.pan), f = node('BiquadFilter', { type, frequency, Q }, g); return { g: g.gain, f: f.frequency, s: loop(buffer, f).playbackRate }; };
-    this.body = layer(this.deep, 'lowpass', 420, .1);
-    this.hairs = layer(this.puffs, 'lowpass', 700, .1);
+    this.body = layer(this.deep, 'lowpass', 750, .1);
+    this.hairs = layer(this.puffs, 'lowpass', 1100, .1);
   }
   buffer(sec, fill) { const r = this.ctx.sampleRate, n = r * sec | 0, b = this.ctx.createBuffer(2, n, r); fill(b.getChannelData(0), b.getChannelData(1), n, r); return b; }
   /* 둥글게 부풀었다 꺼지는 소리들: 1초에 몇 개, 길이(초), 밝기, 좌우로 퍼지는 정도 */
@@ -28,7 +28,7 @@ class FurSound {
       for (let k = 0; k < sec * rate; k++) {
         const at = (k + Math.random()) / rate * r | 0, len = r * (short + Math.random() * (long - short)) | 0, v = .45 + Math.random() * .55;
         const p = .5 + (k % 2 ? 1 : -1) * Math.random() ** .6 * wide / 2, l = Math.cos(p * Math.PI / 2), q = Math.sin(p * Math.PI / 2), c = bright * 44100 / r; let a = 0, b = 0;
-        for (let i = 0; i < len; i++) { const e = Math.sin(Math.PI * (i / len) ** .75) ** 2; a += (Math.random() * 2 - 1 - a) * c; b += (a - b) * c; const j = (at + i) % n; L[j] += b * e * v * l; R[j] += b * e * v * q; }
+        for (let i = 0; i < len; i++) { const e = Math.sin(Math.PI * (i / len) ** .6) ** 2; a += (Math.random() * 2 - 1 - a) * c; b += (a - b) * c; const j = (at + i) % n; L[j] += b * e * v * l; R[j] += b * e * v * q; }
       }
       let t = 0; for (let i = 0; i < n; i++) t += L[i] * L[i] + R[i] * R[i];
       const g = .12 / Math.sqrt(t / n / 2); for (let i = 0; i < n; i++) { L[i] *= g; R[i] *= g; } // 크기를 늘 같게
