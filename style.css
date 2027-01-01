@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hint .star{font-size:.72em;animation:spin 7s linear infinite}
 .hint.say{font-size:17px;padding:0 24px}
 .hint.show{opacity:1}
+#openHint:not(.say){font-size:clamp(36px,6vmin,50.4px)}
 #openHint{top:max(5vh,26px);bottom:auto;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #fffc)}
 .on-fur{top:max(6vh,30px);bottom:auto;color:var(--red);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #fff)}
 
@@ -93,3 +94,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .dive .near{opacity:0}
 @media(max-aspect-ratio:4/5){.letter{--w:min(88vw,56vh);height:155.2em;margin-top:-77.6em}.back img{inset:1.5em .5em;width:99em;height:152em;transform:rotate(-3.6deg)}.bow{width:34em;left:-6em;top:-8em}.oval{inset:25em 14em}.yarn{height:26em}#title .n-2027{font-size:20em}#title .line{font-size:7.9em;margin-top:-.05em}#title .row{font-size:3.1em;margin-top:1em}}
 @media(prefers-reduced-motion:reduce){.hint .star{animation:none}}
+/* 받는 사람 이름표: 빨간 찢은 종이 위의 크림색 종이 */
+.to{position:absolute;left:calc(292*var(--u));top:calc(238*var(--u));width:calc(184*var(--u));height:calc(82*var(--u));display:grid;place-items:center;background:url(assets/name-tag.webp?71) 0 0/100% 100%;transform:rotate(-4deg);filter:drop-shadow(calc(1*var(--u)) calc(4*var(--u)) calc(4*var(--u)) #5a403480)}
+.to b{--fit:1;font:700 calc(54*var(--u)*var(--fit))/1.1 Gaegu,"Apple SD Gothic Neo",sans-serif;white-space:nowrap;padding:0 .08em;color:transparent;background:url(assets/red-paper.webp?68) 50% 40%/calc(420*var(--u)) auto #b81c1a;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:calc(.9*var(--u)) #b81c1a}
+.to b{display:block}.to.long b{font-size:calc(32*var(--u)*var(--fit));line-height:1;width:calc(146*var(--u));white-space:normal;word-break:keep-all;text-wrap:balance;text-align:center;-webkit-text-stroke-width:calc(.6*var(--u))}

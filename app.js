@@ -9,6 +9,23 @@ const move = (el, frames, duration, easing = 'cubic-bezier(.45,0,.2,1)') =>
 const env = $('env'), card = $('card'), mail = $('mail'), write = $('write');
 const OUT = `translateY(${u(-226)}) scale(1.28)`;
 
+/* 주소 끝에 ?to=이름 이 있으면 카드에 받는 사람 이름표를 단다. 없으면 아무것도 바뀌지 않는다 */
+async function addressTo() {
+  const name = [...(new URLSearchParams(location.search).get('to') || '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
+  if (!name) return;
+  const tag = $('to'), text = tag.firstElementChild;
+  text.textContent = 'To. ' + name; tag.classList.toggle('long', [...name].length > 8); // 긴 이름은 두 줄로
+  card.setAttribute('aria-label', `To. ${name}. Open the sheep card`);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap';
+  const loaded = new Promise(r => { css.onload = css.onerror = r; }); document.head.append(css);
+  await Promise.race([loaded.then(() => document.fonts.load('700 40px Gaegu', text.textContent)).catch(() => {}), wait(2500)]);
+  tag.hidden = false;
+  const fitName = () => { // 종이에 들어가는 가장 큰 글씨를 찾는다
+    for (let k = 1; k > .3; k -= .04) { text.style.setProperty('--fit', k); if (text.scrollWidth <= tag.clientWidth * .82 && text.offsetWidth <= tag.clientWidth * .82 && text.offsetHeight <= tag.clientHeight * .74) break; }
+  };
+  fitName(); document.fonts.addEventListener('loadingdone', fitName);
+}
+
 let wool;
 /* 첫 화면에 필요한 것만 먼저 받고, 뒤 화면의 그림과 털 사진은 봉투가 도착한 뒤에 받는다 */
 let later;
@@ -273,4 +290,5 @@ $('dog').addEventListener('click', () => pick('dog'));
 $('save').addEventListener('click', save);
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && ready) { e.preventDefault(); undo(); } });
 addEventListener('resize', () => { wool?.resize(); if (fur && !write.hidden && !current) fit(); });
+addressTo();
 deliver();

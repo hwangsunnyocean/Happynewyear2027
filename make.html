@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>연하장 링크 만들기</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#e8c4dc url(assets/garden.webp?66) 50% 100%/cover fixed;color:#5b2320;font:17px/1.6 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;padding:clamp(20px,6vw,64px) 16px;word-break:keep-all}
+main{max-width:520px;margin:auto;background:#f3e8cf;border-radius:6px;padding:28px 24px;box-shadow:0 0 0 8px #b81c1a,0 18px 40px #7d4b4680}
+h1{font:700 34px/1.2 Gaegu,sans-serif;color:#b81c1a}
+label{display:block;margin:10px 0 8px}
+textarea{width:100%;min-height:120px;padding:12px 14px;border:2px solid #cdb78d;border-radius:6px;background:#fffaf0;color:inherit;font:inherit;resize:vertical}
+:focus-visible{outline:3px solid #b81c1a;outline-offset:2px}
+ul{list-style:none;padding:0;margin-top:20px}
+li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #d9c69f}
+li b{flex:1;min-width:0;overflow-wrap:anywhere;font:700 25px/1.2 Gaegu,sans-serif}
+li a,li button{flex:none;min-height:44px;padding:0 14px;border-radius:6px;font:inherit;font-size:15px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+li a{color:#b81c1a}
+li button{border:0;background:#b81c1a;color:#fff;min-width:96px}
+.note{font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>연하장 링크 만들기</h1>
+  <label for="names">받는 사람 이름을 한 줄에 한 명씩 적어 주세요.</label>
+  <textarea id="names" placeholder="지은&#10;엄마&#10;민수네 가족" autocomplete="off" spellcheck="false"></textarea>
+  <ul id="list" aria-live="polite"></ul>
+  <p class="note">이름은 16자까지 보이고, 8자 안쪽이 가장 예뻐요. 이름이 링크 주소에 들어가니 별명이나 호칭으로 적어도 좋아요.</p>
+</main>
+<script>
+const SITE = 'https://hwangsunnyocean.github.io/Happynewyear2027/';
+const names = document.getElementById('names'), list = document.getElementById('list');
+const copy = async text => {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+};
+names.addEventListener('input', () => {
+  const all = [...new Set(names.value.split('\n').map(n => [...n.replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim()).filter(Boolean))];
+  list.replaceChildren(...all.map(n => {
+    const q = '?to=' + encodeURIComponent(n), li = document.createElement('li'), b = document.createElement('b'), a = document.createElement('a'), c = document.createElement('button');
+    b.textContent = 'To. ' + n;
+    a.textContent = '미리 보기'; a.href = './' + q; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', n + ' 카드 미리 보기');
+    c.textContent = '링크 복사'; c.type = 'button'; c.setAttribute('aria-label', n + ' 링크 복사'); c.dataset.link = SITE + q;
+    c.onclick = async () => { c.textContent = await copy(c.dataset.link) ? '복사했어요' : '복사 실패'; setTimeout(() => { c.textContent = '링크 복사'; }, 1600); };
+    li.append(b, a, c); return li;
+  }));
+});
+</script>
+</body>
+</html>
