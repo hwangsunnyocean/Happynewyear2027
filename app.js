@@ -253,8 +253,6 @@ $('palm').addEventListener('click', () => pick('palm'));
 $('sheep').addEventListener('click', () => pick('sheep'));
 $('dog').addEventListener('click', () => pick('dog'));
 $('save').addEventListener('click', save);
-const showSound = () => { $('sound').setAttribute('aria-pressed', sound.on); $('sound').title = sound.on ? 'Sound on' : 'Sound off'; };
-$('sound').addEventListener('click', () => { sound.toggle(); showSound(); }); showSound();
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && ready) { e.preventDefault(); undo(); } });
 addEventListener('resize', () => { wool?.resize(); if (fur && !write.hidden && !current) fit(); });
 deliver();

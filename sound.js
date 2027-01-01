@@ -2,7 +2,7 @@
    귀 가까이에서 솜을 문지르는 듯 포근하고 낮은 듯한 소리가 폭닥폭닥 1초에 몇 번씩 둥글게 부풀고, 양쪽 귀를 오간다.
    날카로운 소리와 끊김 없이 이어지는 바람 소리는 쓰지 않는다 */
 class FurSound {
-  constructor() { this.on = true; try { this.on = localStorage.getItem('fur-sound') !== 'off'; } catch {} }
+  constructor() { this.on = true; }
   /* 소리는 사람이 누른 순간에만 켤 수 있다 */
   wake() {
     if (!this.on) return;
@@ -51,5 +51,4 @@ class FurSound {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .035); g.gain.setTargetAtTime(0, t + .04, .045);
     s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 6, .35);
   }
-  toggle() { this.on = !this.on; try { localStorage.setItem('fur-sound', this.on ? 'on' : 'off'); } catch {} if (this.on) { this.wake(); this.pat(0); } else this.rub(0, 0); return this.on; }
 }
