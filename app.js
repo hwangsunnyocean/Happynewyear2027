@@ -13,12 +13,16 @@ const OUT = `translateY(${u(-226)}) scale(1.28)`;
    .../민지 는 404.html 이 .../?민지 로 넘겨준다 */
 const nameInAddress = () => {
   const q = new URLSearchParams(location.search); if (q.get('to')) return q.get('to');
+  if (q.get('n')) try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(q.get('n').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch { return ''; }
   const first = location.search.slice(1).split('&')[0]; // ?1 처럼 숫자만 있으면 이름이 아니다
   return first.includes('=') || /^\d*$/.test(first) ? '' : [...q.keys()][0];
 };
+/* 인스타그램은 한글이 든 주소의 미리보기를 못 만든다. 한글 이름으로 열면 주소창을 영어 글자(?n=...)로 바꿔 두어, 복사해서 바로 보낼 수 있게 한다 */
+const plainAddress = name => '?n=' + btoa(String.fromCharCode(...new TextEncoder().encode(name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function addressTo() {
   const name = [...nameInAddress().normalize('NFC').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
   if (!name) return;
+  if (/[^\x20-\x7e]/.test(name)) history.replaceState(null, '', location.pathname + plainAddress(name));
   const tag = $('to'), text = tag.firstElementChild;
   text.textContent = 'To. ' + name; tag.classList.toggle('long', [...name].length > 8); // 긴 이름은 두 줄로
   card.setAttribute('aria-label', `To. ${name}. Open the sheep card`);
