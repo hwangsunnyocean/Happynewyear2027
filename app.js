@@ -18,8 +18,9 @@ const fetchRest = () => later ||= new Promise((ok, no) => {
   s.onerror = () => { later = null; s.remove(); no(new Error('털 사진을 받지 못했습니다')); };
   document.body.append(s);
 });
+const PACE = .9; // 봉투가 열리는 빠르기. 작을수록 빠르다
 async function deliver() {
-  const at = (y, r = 0) => `translateY(${u(y)}) rotate(${r}deg)`, ms = n => calm ? 1 : n;
+  const at = (y, r = 0) => `translateY(${u(y)}) rotate(${r}deg)`, ms = n => calm ? 1 : n * PACE;
   const out = t => 1 - Math.pow(1 - t, 3);
   await Promise.all([...mail.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
   wool = await new Envelope3D($('woolBack'), $('woolFront')).load();
@@ -27,25 +28,25 @@ async function deliver() {
   // 닫힌 봉투가 몸을 돌리며 도착한다
   await wool.to('yaw', calm ? 0 : -.62, 1); await wool.to('pitch', calm ? 0 : .16, 1);
   wool.to('yaw', 0, ms(1700), out); wool.to('pitch', 0, ms(1700), out);
-  await move(env, [{ opacity: 0, transform: at(220, -5) }, { opacity: 1, offset: .35 }, { opacity: 1, transform: at(-125) }], 1300, 'cubic-bezier(.16,1,.3,1)');
+  await move(env, [{ opacity: 0, transform: at(220, -5) }, { opacity: 1, offset: .35 }, { opacity: 1, transform: at(-125) }], ms(1300), 'cubic-bezier(.16,1,.3,1)');
   fetchRest().catch(() => {});
-  await wait(calm ? 0 : 800);
+  await wait(calm ? 0 : ms(800));
   // 덮개가 들썩이고, 쿠션처럼 휘며 활짝 열린다
   await wool.to('open', .34, ms(360), out);
   await wool.to('open', .08, ms(300));
   wool.to('pitch', -.20, ms(700)); wool.to('yaw', .16, ms(900));
-  env.animate([{ transform: at(-125) }, { transform: at(20) }], { duration: calm ? 1 : 1500, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  env.animate([{ transform: at(-125) }, { transform: at(20) }], { duration: ms(1500), easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
   await wool.to('open', 3.06, ms(1450), t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2);
   wool.to('pitch', 0, ms(800)); wool.to('yaw', 0, ms(800));
-  await wait(calm ? 0 : 750);
+  await wait(calm ? 0 : ms(750));
   // 양이 살짝 꿈틀거린 뒤 쑥 올라온다
   wool.shove(0, -260, 0);
-  await move(card, [{ transform: `translateY(${u(370)})` }, { transform: `translateY(${u(-26)}) rotate(1.2deg)`, offset: .75 }, { transform: `translateY(${u(-12)}) rotate(-.6deg)` }], 1250);
-  env.animate([{ transform: at(20) }, { transform: at(90) }], { duration: calm ? 1 : 1500, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
-  await move(card, [{ transform: `translateY(${u(-12)}) rotate(-.6deg)` }, { transform: `translateY(${u(-252)})` }], 1500);
+  await move(card, [{ transform: `translateY(${u(370)})` }, { transform: `translateY(${u(-26)}) rotate(1.2deg)`, offset: .75 }, { transform: `translateY(${u(-12)}) rotate(-.6deg)` }], ms(1250));
+  env.animate([{ transform: at(20) }, { transform: at(90) }], { duration: ms(1500), easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  await move(card, [{ transform: `translateY(${u(-12)}) rotate(-.6deg)` }, { transform: `translateY(${u(-252)})` }], ms(1500));
   $('slot').classList.add('out');
-  env.animate([{ transform: at(90) }, { transform: at(230) }], { duration: calm ? 1 : 950, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'forwards' });
-  await move(card, [{ transform: `translateY(${u(-252)})` }, { transform: OUT }], 950, 'cubic-bezier(.3,0,.15,1)');
+  env.animate([{ transform: at(90) }, { transform: at(230) }], { duration: ms(950), easing: 'cubic-bezier(.3,0,.15,1)', fill: 'forwards' });
+  await move(card, [{ transform: `translateY(${u(-252)})` }, { transform: OUT }], ms(950), 'cubic-bezier(.3,0,.15,1)');
   card.disabled = false; card.classList.add('ready'); $('openHint').classList.add('show');
 }
 
