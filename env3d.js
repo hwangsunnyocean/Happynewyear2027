@@ -6,13 +6,15 @@ class Envelope3D {
     this.out = [back, front].map(c => [c, c.getContext('2d')]);
     this.s = { open: 0, tip: 0, vTip: 0, yaw: 0, pitch: 0, sway: [0,0,0], vSway: [0,0,0] };
     this.lastOpen = 0; this.wake = 0;
-    this.shells = Math.min(innerWidth, innerHeight) < 560 ? 14 : 18;
+    // 휴대폰은 화면이 촘촘해 가장자리 다듬기와 가닥 마디를 줄여도 티가 나지 않는다
+    this.small = Math.min(innerWidth, innerHeight) < 560;
+    this.shells = this.small ? 12 : 18; this.seg = this.small ? 6 : 10;
     this.build();
   }
   build() {
     this.tex = null;
     const c = this.c = document.createElement('canvas');
-    const gl = this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+    const gl = this.gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: !this.small, preserveDrawingBuffer: true });
     if (!gl) throw new Error('WebGL2 없음');
     this.shell = this.program(Envelope3D.VS, Envelope3D.FS); this.lock = this.program(Envelope3D.LVS, Envelope3D.LFS);
     this.parts = {
@@ -22,7 +24,8 @@ class Envelope3D {
       bottom: this.pillow([[76,752],[300,556],[342,532],[398,532],[440,556],[664,752],[648,768],[92,768]], 21, 40),
       flap: this.pillow([[74,-12],[94,-26],[646,-26],[666,-12],[662,30],[418,284],[394,302],[346,302],[322,284],[78,30]], 17, 0),
     };
-    const few = Math.min(innerWidth, innerHeight) < 560 ? .6 : 1;
+    this.sharp = this.small ? 1.5 : 1.7;
+    const few = this.small ? .6 : 1;
     for (const [k, n] of [['body', 620], ['left', 560], ['right', 560], ['bottom', 760], ['flap', 1650]]) this.plant(this.parts[k], Math.round(n * few), k === 'flap');
     // 그래픽 연결이 끊기면 새로 만들어 이어서 그린다
     c.addEventListener('webglcontextlost', () => { if (this.c === c) { this.tex = null; setTimeout(() => this.revive(), 60); } });
@@ -73,6 +76,7 @@ class Envelope3D {
       v.push(p[0], p[1], p[2] , ...n);
       if (i < nr - 1) { const q = i*T+j, s = i*T+(j+1)%T; idx.push(q, s, q+T, s, s+T, q+T); }
     }
+    if (z0) for (let i = idx.length - 3; i >= 0; i -= 3) if ([0, 1, 2].every(k => v[idx[i+k]*6+5] < -.84)) idx.splice(i, 3); // 늘 뒤를 보는 면은 뺀다 (덮개만 뒤집힌다)
     const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 24, k * 12); }
@@ -140,7 +144,7 @@ class Envelope3D {
     const curve = this.curve();
     for (const { p, u } of [this.shell, this.lock]) { gl.useProgram(p);
       ['color', 'height', 'hair'].forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[i]); gl.uniform1i(u[n] ?? null, i); });
-      gl.uniform3fv(u.curve, curve); gl.uniform2f(u.look, s.yaw, s.pitch); gl.uniform1f(u.shells ?? null, this.shells);
+      gl.uniform3fv(u.curve, curve); gl.uniform2f(u.look, s.yaw, s.pitch); gl.uniform1f(u.shells ?? null, this.shells); gl.uniform1f(u.seg ?? null, this.seg);
       gl.uniform1f(u.open, s.open); gl.uniform3fv(u.sway, s.sway); gl.uniform1f(u.spin, this.spin || 0); }
     const KIND = { body: 0, left: 1, right: 1, bottom: 2, flap: 3 };
     const parts = names => {
@@ -149,7 +153,7 @@ class Envelope3D {
         gl.bindVertexArray(q.vao); gl.drawElementsInstanced(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0, this.shells); }
       gl.useProgram(this.lock.p); gl.depthMask(false);
       for (const n of names) { const q = this.parts[n], u = this.lock.u; gl.uniform1i(u.kind, KIND[n]); gl.uniform1f(u.z0, q.z0);
-        gl.bindVertexArray(q.hair); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 22, q.hairs); }
+        gl.bindVertexArray(q.hair); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, this.seg * 2 + 2, q.hairs); }
       gl.depthMask(true);
     };
     const layer = (i, draw) => { gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw();
@@ -234,7 +238,8 @@ Envelope3D.VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor;
 uniform float shells;
-out vec2 uv; out float h; out vec2 rest;
+out vec2 uv; out float h; out vec2 rest; out vec3 curl;
+uniform sampler2D height;
 ${Envelope3D.BEND}
 void main(){
   h=float(gl_InstanceID)/(shells-1.);
@@ -242,6 +247,9 @@ void main(){
   vec3 p=pos, n=nor; rest=pos.xy;
   // 옆면으로 넘어가도 털 무늬가 늘어나지 않게 둘레를 따라 편다
   uv=p.xy+n.xy*max(0.,20.-p.z)*.9+vec2(float(kind)*171.,float(kind)*263.);
+  // 곱슬 뭉치의 큰 흐름은 완만해서 꼭짓점에서만 읽어도 된다
+  vec2 t=uv/800.; float e=.018;
+  curl=vec3(textureLod(height,t+vec2(e,0),3.5).r-textureLod(height,t-vec2(e,0),3.5).r,textureLod(height,t+vec2(0,e),3.5).r-textureLod(height,t-vec2(0,e),3.5).r,textureLod(height,t,4.).r);
   vec3 swayL=sway;
   bend(p,n,swayL);
   // 층이 올라갈수록 털끝: 아래로 처지고, 움직임에 밀린다
@@ -252,7 +260,7 @@ void main(){
 }`;
 Envelope3D.FS = `#version 300 es
 precision highp float; precision highp int;
-in vec3 N,V,W; in vec2 uv; in float h; in vec2 rest;
+in vec3 N,V,W; in vec2 uv; in float h; in vec2 rest; in vec3 curl;
 uniform sampler2D color,height,hair;
 ${Envelope3D.SHADE}
 out vec4 o;
@@ -260,9 +268,9 @@ void main(){
   vec3 n=normalize(N), v=normalize(V); float nv=dot(n,v); if(nv<-.35)discard;
   vec2 t=uv/800.;
   // 곱슬 뭉치가 기우는 방향으로 털을 휘게 한다
-  float e=.018; vec2 lean=vec2(textureLod(height,t+vec2(e,0),3.5).r-textureLod(height,t-vec2(e,0),3.5).r,textureLod(height,t+vec2(0,e),3.5).r-textureLod(height,t-vec2(0,e),3.5).r);
+  vec2 lean=curl.xy;
   vec2 tt=t+lean*h*.016;
-  float H=texture(height,tt).r, big=textureLod(height,t,4.).r;
+  float H=texture(height,tt).r, big=curl.z;
   float f=texture(hair,uv/210.+lean*h*.10).r;
   float clump=smoothstep(.12,.88,H*.72+big*.28);
   float tall=.40+.42*clump+.34*(f-.42);          // 이 자리 털이 닿는 높이
@@ -270,7 +278,7 @@ void main(){
   if(a<.12)discard;
   float deep=clamp(h/max(tall,.25),0.,1.);
   // 뭉치의 기울기로 빛을 다시 받는다
-  float g=.005; vec2 gr=vec2(texture(height,tt+vec2(g,0)).r-texture(height,tt-vec2(g,0)).r,texture(height,tt+vec2(0,g)).r-texture(height,tt-vec2(0,g)).r);
+  float g=.006; vec2 gr=(vec2(texture(height,tt+vec2(g,0)).r,texture(height,tt+vec2(0,g)).r)-H)*1.7;
   vec3 nn=normalize(n-vec3(gr,0)*.52);
   vec3 L=normalize(vec3(-.48,-.72,.62));
   float dif=clamp(dot(nn,L)*.5+.5,0.,1.);
@@ -289,7 +297,7 @@ void main(){
 Envelope3D.LVS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec3 a; layout(location=3) in vec3 b;
-out float t,side,rnd; out vec2 rest; out vec3 T;
+out float t,side,rnd; out vec2 rest; out vec3 T; uniform float seg;
 ${Envelope3D.BEND}
 vec3 at(float t,out vec3 nn){
   float furLen=kind==0?17.:kind==3?25.:23.;
@@ -303,7 +311,7 @@ vec3 at(float t,out vec3 nn){
   return p+(push*(.7+b.z*.7)+vec3(0,4,0))*t*t;
 }
 void main(){
-  int i=gl_VertexID/2; side=float(gl_VertexID%2)*2.-1.; t=float(i)/10.; rnd=b.z; rest=pos.xy;
+  int i=gl_VertexID/2; side=float(gl_VertexID%2)*2.-1.; t=float(i)/seg; rnd=b.z; rest=pos.xy;
   vec3 n,m; vec3 p=at(t,n), q=at(t+.03,m); T=normalize(q-p);
   vec2 d=normalize(q.xy-p.xy+1e-4);
   p.xy+=vec2(-d.y,d.x)*side*(.60*(1.-.65*t*t)+.24);

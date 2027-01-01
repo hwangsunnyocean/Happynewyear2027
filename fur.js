@@ -4,7 +4,7 @@
 class Fur {
   constructor(canvas) {
     this.c = canvas;
-    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: Math.min(innerWidth, innerHeight) >= 560, alpha: false, preserveDrawingBuffer: true });
     if (!gl) throw new Error('WebGL2를 사용할 수 없습니다');
     this.hair = this.program(Fur.HAIR_VS, Fur.HAIR_FS);
     this.base = this.program(Fur.BASE_VS, Fur.BASE_FS);
@@ -72,6 +72,7 @@ class Fur {
     const N = this.n = Math.min(230000, Math.round((w + 2 * m) * (h + 2 * m) / (5.2 * fit))), d = new Float32Array(N * 4);
     let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < N; i++) d.set([r() * (w + 2 * m) - m, r() * (h + 2 * m) - m, r(), i / N], i * 4);
+    this.sortHairs(d, w, h, m);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.inst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     gl.bindTexture(gl.TEXTURE_2D, this.map);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -79,6 +80,26 @@ class Fur {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.map, 0);
     this.clear();
+  }
+  /* 쓰는 동안 손가락 주변 가닥만 그릴 수 있게, 같은 높이의 털끼리 층을 나누고 층 안에서는 칸별로 모은다 */
+  sortHairs(d, w, h, m) {
+    const N = this.n, L = 10, S = 64, cols = Math.ceil((w + 2 * m) / S), rows = Math.ceil((h + 2 * m) / S), cells = L * rows * cols;
+    const key = new Uint32Array(N), start = new Uint32Array(cells + 1), src = d.slice();
+    for (let i = 0; i < N; i++) { key[i] = ((i * L / N | 0) * rows + ((src[i*4+1] + m) / S | 0)) * cols + ((src[i*4] + m) / S | 0); start[key[i] + 1]++; }
+    for (let i = 0; i < cells; i++) start[i + 1] += start[i];
+    const at = start.slice(); for (let i = 0; i < N; i++) { const j = at[key[i]]++; for (let k = 0; k < 4; k++) d[j*4+k] = src[i*4+k]; }
+    this.grid = { L, S, m, cols, rows, start };
+  }
+  /* 네모 안에 닿을 수 있는 가닥만 그린다 */
+  hairsIn(x0, y0, x1, y1) {
+    const gl = this.gl, { L, S, m, cols, rows, start } = this.grid, cut = (v, n) => Math.max(0, Math.min(n - 1, Math.floor((v + m) / S)));
+    const a = cut(x0, cols), b = cut(x1, cols), c = cut(y0, rows), e = cut(y1, rows);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.inst);
+    for (let l = 0; l < L; l++) for (let y = c; y <= e; y++) {
+      const k = (l * rows + y) * cols, from = start[k + a], n = start[k + b + 1] - from; if (!n) continue;
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, from * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (Fur.SEG + 1) * 2, n);
+    }
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, 0);
   }
   clear() {
     const gl = this.gl;
@@ -124,7 +145,8 @@ class Fur {
     gl.useProgram(p); gl.bindVertexArray(this.hairVAO); gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     this.bindLook(u); gl.uniform1f(u.dpr, this.dpr); gl.uniform1f(u.fit, this.fit);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (Fur.SEG + 1) * 2, this.n);
+    if (a) { const k = 190 * this.fit; this.hairsIn(a[0] - k, a[1] - k, a[2] + k, a[3] + k); } // 다시 그리는 110 + 가장 긴 털 80
+    else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (Fur.SEG + 1) * 2, this.n);
     gl.disable(gl.SCISSOR_TEST);
   }
 }

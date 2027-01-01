@@ -10,6 +10,14 @@ const env = $('env'), card = $('card'), mail = $('mail'), write = $('write');
 const OUT = `translateY(${u(-226)}) scale(1.28)`;
 
 let wool;
+/* 첫 화면에 필요한 것만 먼저 받고, 뒤 화면의 그림과 털 사진은 봉투가 도착한 뒤에 받는다 */
+let later;
+const fetchRest = () => later ||= new Promise((ok, no) => {
+  for (const id of ['load', 'write']) $(id).querySelectorAll('[data-src],[data-srcset]').forEach(el => { for (const k of ['srcset', 'src']) if (el.dataset[k]) { el[k] = el.dataset[k]; delete el.dataset[k]; } });
+  const s = document.createElement('script'); s.src = 'fur-photo.js?68'; s.onload = ok;
+  s.onerror = () => { later = null; s.remove(); no(new Error('털 사진을 받지 못했습니다')); };
+  document.body.append(s);
+});
 async function deliver() {
   const at = (y, r = 0) => `translateY(${u(y)}) rotate(${r}deg)`, ms = n => calm ? 1 : n;
   const out = t => 1 - Math.pow(1 - t, 3);
@@ -20,6 +28,7 @@ async function deliver() {
   await wool.to('yaw', calm ? 0 : -.62, 1); await wool.to('pitch', calm ? 0 : .16, 1);
   wool.to('yaw', 0, ms(1700), out); wool.to('pitch', 0, ms(1700), out);
   await move(env, [{ opacity: 0, transform: at(220, -5) }, { opacity: 1, offset: .35 }, { opacity: 1, transform: at(-125) }], 1300, 'cubic-bezier(.16,1,.3,1)');
+  fetchRest().catch(() => {});
   await wait(calm ? 0 : 800);
   // 덮개가 들썩이고, 쿠션처럼 휘며 활짝 열린다
   await wool.to('open', .34, ms(360), out);
@@ -79,7 +88,7 @@ async function openCard() {
   // 인사가 나오는 동안 뒤에서 털을 준비한다
   const hello = greet();
   let broken = false;
-  try { fur ||= await new Fur($('fur')).load(); } catch (e) { broken = true; }
+  try { await fetchRest(); fur ||= await new Fur($('fur')).load(); } catch (e) { broken = true; }
   await hello;
   if (broken) {
     endGreet(); mail.style.visibility = ''; mail.classList.remove('dive'); move(card, [{ transform: OUT }, { transform: OUT }], 1); card.style.transformOrigin = '';
@@ -232,12 +241,12 @@ function loop() {
     stampEl.style.opacity = g.show && print && !current && away ? .92 : 0;
     if (print) { stampEl.style.width = r * 2.24 + 'px'; stampEl.style.transform = `translate(${g.x}px,${g.y}px) translate(-50%,-50%) translateY(${-g.lift * 8}px) rotate(${g.tilt}deg)`; }
     const palm = tool === 'palm', tip = TIP[tool] || TIP.finger, w = gloveEl.offsetWidth * tip.size;
-    const turn = `rotate(${tip.turn + g.tilt}deg) translate(${-w * tip.x}px,${-w * tip.y}px)`;
+    const turn = pad => `rotate(${tip.turn + g.tilt}deg) translate(${-w * (tip.x + pad)}px,${-w * (tip.y + pad)}px)`;
     gloveEl.style.transform = `translate(${g.x}px,${g.y}px)`;
     const [shade, hand] = [...gloveEl.children].slice(palm ? 2 : 0);
     hand.style.transformOrigin = shade.style.transformOrigin = '0 0';
-    hand.style.transform = `translate(${g.lift * 5}px,${-g.lift * 12}px) ${turn}`;
-    shade.style.transform = `translate(${5 + g.lift * 14}px,${7 + g.lift * 18}px) ${turn}`;
+    hand.style.transform = `translate(${g.lift * 5}px,${-g.lift * 12}px) ${turn(0)}`;
+    shade.style.transform = `translate(${5 + g.lift * 14}px,${7 + g.lift * 18}px) ${turn(palm ? .135 : .15)}`;
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
