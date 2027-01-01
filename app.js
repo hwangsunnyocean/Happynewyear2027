@@ -25,12 +25,20 @@ async function deliver() {
   await Promise.all([...mail.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
   wool = await new Envelope3D($('woolBack'), $('woolFront')).load();
   move(card, [{ transform: `translateY(${u(370)})` }, { transform: `translateY(${u(370)})` }], 1);
-  // 닫힌 봉투가 몸을 돌리며 도착한다
-  await wool.to('yaw', calm ? 0 : -.62, 1); await wool.to('pitch', calm ? 0 : .16, 1);
-  wool.to('yaw', 0, ms(1700), out); wool.to('pitch', 0, ms(1700), out);
-  await move(env, [{ opacity: 0, transform: at(220, -5) }, { opacity: 1, offset: .35 }, { opacity: 1, transform: at(-125) }], ms(1300), 'cubic-bezier(.16,1,.3,1)');
+  // 닫힌 봉투가 안개 속에서 떠오르듯 천천히 선명해지며 도착한다
+  const float = t => 1 - Math.pow(1 - t, 2.4);
+  await wool.to('yaw', calm ? 0 : -.34, 1); await wool.to('pitch', calm ? 0 : .10, 1);
+  // 첫 장면은 준비에 시간이 걸린다. 안 보일 때 미리 그려 두어야 움직임의 앞부분을 건너뛰지 않는다
+  wool.draw(); wool.gl.readPixels(0, 0, 1, 1, wool.gl.RGBA, wool.gl.UNSIGNED_BYTE, new Uint8Array(4));
+  env.style.opacity = .004; // 눈에는 안 보이지만 브라우저가 그림과 그림자를 미리 그린다
+  for (let last = performance.now(), from = last, calmFrames = 0; calmFrames < 6 && last - from < 1000;) { // 화면이 매끄러워질 때까지 기다린다
+    await new Promise(requestAnimationFrame); const now = performance.now(); calmFrames = now - last < 40 ? calmFrames + 1 : 0; last = now;
+  }
+  wool.to('yaw', 0, ms(2100), float); wool.to('pitch', 0, ms(2100), float);
+  env.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(1300), easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' });
+  await move(env, [{ transform: at(-50, -1.5) + ' scale(.95)' }, { transform: at(-125) + ' scale(1)' }], ms(2000), 'cubic-bezier(.25,.5,.3,1)');
   fetchRest().catch(() => {});
-  await wait(calm ? 0 : ms(800));
+  await wait(calm ? 0 : ms(300));
   // 덮개가 들썩이고, 쿠션처럼 휘며 활짝 열린다
   await wool.to('open', .34, ms(360), out);
   await wool.to('open', .08, ms(300));
