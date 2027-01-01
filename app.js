@@ -9,9 +9,15 @@ const move = (el, frames, duration, easing = 'cubic-bezier(.45,0,.2,1)') =>
 const env = $('env'), card = $('card'), mail = $('mail'), write = $('write');
 const OUT = `translateY(${u(-226)}) scale(1.28)`;
 
-/* 주소 끝에 ?to=이름 이 있으면 카드에 받는 사람 이름표를 단다. 없으면 아무것도 바뀌지 않는다 */
+/* 주소 뒤의 이름(.../민지 또는 .../?민지)을 카드의 이름표에 적는다. 없으면 아무것도 바뀌지 않는다.
+   .../민지 는 404.html 이 .../?민지 로 넘겨준다 */
+const nameInAddress = () => {
+  const q = new URLSearchParams(location.search); if (q.get('to')) return q.get('to');
+  const first = location.search.slice(1).split('&')[0]; // ?1 처럼 숫자만 있으면 이름이 아니다
+  return first.includes('=') || /^\d*$/.test(first) ? '' : [...q.keys()][0];
+};
 async function addressTo() {
-  const name = [...(new URLSearchParams(location.search).get('to') || '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
+  const name = [...nameInAddress().normalize('NFC').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
   if (!name) return;
   const tag = $('to'), text = tag.firstElementChild;
   text.textContent = 'To. ' + name; tag.classList.toggle('long', [...name].length > 8); // 긴 이름은 두 줄로
